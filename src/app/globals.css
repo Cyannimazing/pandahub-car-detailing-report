@@ -23,14 +23,10 @@ body {
   scrollbar-width: none;
 }
 
-/* Direct text alpha-fade 3-line clamp (zero opaque fade boxes!) */
-.read-more-clamped {
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  -webkit-mask-image: linear-gradient(180deg, #000000 0%, #000000 58%, rgba(0, 0, 0, 0.34) 100%);
-  mask-image: linear-gradient(180deg, #000000 0%, #000000 58%, rgba(0, 0, 0, 0.34) 100%);
+/* Direct text alpha-fade mask for smooth GSAP Read More height expansion (zero opaque fade boxes!) */
+.read-more-fade-mask {
+  -webkit-mask-image: linear-gradient(180deg, #000000 0%, #000000 56%, rgba(0, 0, 0, 0.28) 100%);
+  mask-image: linear-gradient(180deg, #000000 0%, #000000 56%, rgba(0, 0, 0, 0.28) 100%);
 }
 
 /* 6-stop optical Mirage Fade right overlay */

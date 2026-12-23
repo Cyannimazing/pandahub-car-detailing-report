@@ -11,10 +11,17 @@ import {
   CircleDot,
   Crown,
   Gauge,
+  HelpCircle,
+  Layers,
   Menu,
+  MessageSquareText,
+  Phone,
   PlusCircle,
   Sparkles,
+  Star,
+  Tag,
   User,
+  Users,
   X,
 } from "lucide-react";
 import { site } from "@/content/site.mjs";
@@ -34,18 +41,18 @@ const SERVICES_BY_VEHICLE = [
 ];
 
 const PRICING_ITEMS = [
-  { label: "Panda X Package", href: "https://www.pandahub.com/pricing" },
-  { label: "Panda Revive Package", href: "https://www.pandahub.com/pricing" },
-  { label: "Panda Black Package", href: "https://www.pandahub.com/pricing" },
-  { label: "Fleet & Dealerships", href: "https://www.pandahub.com/fleet" },
+  { label: "Packages", href: "https://www.pandahub.com/pricing", icon: Layers },
+  { label: "Promos", href: "https://www.pandahub.com/promos", icon: Tag },
+  { label: "Panda One", href: "https://www.pandahub.com/panda-one", isPandaOne: true },
 ];
 
 const ABOUT_ITEMS = [
-  { label: "About Panda Hub", href: "https://www.pandahub.com/about" },
-  { label: "Studies & Reports", href: "https://www.pandahub.com/studies" },
-  { label: "Customer Reviews", href: "https://www.pandahub.com/reviews" },
-  { label: "Car Talk Blog", href: "https://cartalk.pandahub.com/" },
-  { label: "Become a Detailer", href: "https://www.pandahub.com/become-a-detailer" },
+  { label: "What is Panda Hub", href: "https://www.pandahub.com/how-it-works", icon: Sparkles },
+  { label: "Reviews", href: "https://www.pandahub.com/reviews", icon: Star },
+  { label: "About us", href: "https://www.pandahub.com/about", icon: Users },
+  { label: "Blog", href: "https://cartalk.pandahub.com/", icon: MessageSquareText },
+  { label: "Contact", href: "https://www.pandahub.com/contact", icon: Phone },
+  { label: "FAQs", href: "https://www.pandahub.com/faq", icon: HelpCircle },
 ];
 
 export default function Header() {
@@ -207,7 +214,7 @@ export default function Header() {
         </a>
 
         {/* Right-Grouped Nav Links + Book online + Log In (100% matching pandahub.com!) */}
-        <div className="hidden items-center gap-4 md:flex lg:gap-5">
+        <div className="hidden items-center gap-6 md:flex lg:gap-7">
           <nav
             ref={navRef}
             aria-label="Main navigation"
@@ -326,22 +333,33 @@ export default function Header() {
                 <ChevronDown />
               </button>
               <div
-                className={`${styles.dropdown} w-[236px] ${
+                className={`${styles.dropdown} w-[210px] ${
                   openMenu === "Pricing" ? styles.dropdownOpen : ""
                 }`}
               >
-                <p className="mb-1.5 px-2.5 text-[12px] text-panda-muted">Detailing packages</p>
-                {PRICING_ITEMS.map((item) => (
-                  <a
-                    key={item.label}
-                    href={item.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={styles.dropItem}
-                  >
-                    <span>{item.label}</span>
-                  </a>
-                ))}
+                <div className="flex flex-col gap-1">
+                  {PRICING_ITEMS.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <a
+                        key={item.label}
+                        href={item.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={styles.dropItem}
+                      >
+                        {item.isPandaOne ? (
+                          <span className="inline-flex h-[20px] w-[20px] shrink-0 items-center justify-center rounded-full bg-panda-ink font-mono text-[11px] font-bold text-white">
+                            1
+                          </span>
+                        ) : (
+                          <Icon strokeWidth={1.6} />
+                        )}
+                        <span>{item.label}</span>
+                      </a>
+                    );
+                  })}
+                </div>
               </div>
             </div>
 
@@ -378,28 +396,33 @@ export default function Header() {
                 <ChevronDown />
               </button>
               <div
-                className={`${styles.dropdown} left-auto right-0 w-[236px] ${
+                className={`${styles.dropdown} left-0 w-[232px] ${
                   openMenu === "About" ? styles.dropdownOpen : ""
                 }`}
               >
-                <p className="mb-1.5 px-2.5 text-[12px] text-panda-muted">Company &amp; research</p>
-                {ABOUT_ITEMS.map((item) => (
-                  <a
-                    key={item.label}
-                    href={item.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={styles.dropItem}
-                  >
-                    <span>{item.label}</span>
-                  </a>
-                ))}
+                <div className="flex flex-col gap-1">
+                  {ABOUT_ITEMS.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <a
+                        key={item.label}
+                        href={item.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={styles.dropItem}
+                      >
+                        <Icon strokeWidth={1.6} />
+                        <span>{item.label}</span>
+                      </a>
+                    );
+                  })}
+                </div>
               </div>
             </div>
           </nav>
 
           {/* Book online + Log In */}
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-4">
             <a
               href="https://www.pandahub.com/book"
               target="_blank"

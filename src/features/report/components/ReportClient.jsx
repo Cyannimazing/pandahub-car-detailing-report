@@ -130,8 +130,25 @@ export default function ReportClient() {
     };
   }, [activeSection]);
 
-  // Section 1 Read More state (default collapsed to 3 lines!)
+  // Section 1 Read More state (default collapsed to 3 lines with GSAP liquid height tween!)
   const [insightExpanded, setInsightExpanded] = useState(false);
+  const insightWrapRef = useRef(null);
+
+  useEffect(() => {
+    const el = insightWrapRef.current;
+    if (!el) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const targetH = insightExpanded ? el.scrollHeight : 68;
+    gsap.to(el, {
+      height: targetH,
+      duration: reduced ? 0 : 0.42,
+      ease: "power3.out",
+      overwrite: true,
+      onComplete: () => {
+        if (insightExpanded && el) el.style.height = "auto";
+      },
+    });
+  }, [insightExpanded]);
 
   // Section 2 Forecast Model Switcher (Grand View vs Mordor Intel)
   const [forecastKey, setForecastKey] = useState("grandView");
@@ -917,22 +934,24 @@ export default function ReportClient() {
             </div>
           </div>
 
-          {/* 3-Line Direct Text Alpha-Fade Read More / Show Less Card */}
+          {/* 3-Line Direct Text Alpha-Fade Read More / Show Less Card (GSAP liquid height tween!) */}
           <div
-            className={`mt-5 rounded-2xl border p-5 transition ${
+            className={`mt-5 rounded-2xl border p-5 transition-colors duration-300 ${
               insightExpanded ? "border-panda-blue bg-white shadow-sm" : "border-panda-line bg-panda-panel"
             }`}
           >
             <p className="font-mono text-[10.5px] font-medium uppercase tracking-[0.08em] text-panda-blueInk">
               KEY DIGITAL VISIBILITY INSIGHT
             </p>
-            <p
-              className={`mt-2 text-justify text-[14px] leading-[1.6] text-panda-ink2 ${
-                insightExpanded ? "" : "read-more-clamped"
-              }`}
+            <div
+              ref={insightWrapRef}
+              style={{ height: "68px" }}
+              className={`mt-2 overflow-hidden ${insightExpanded ? "" : "read-more-fade-mask"}`}
             >
-              Local car detailing remains heavily fragmented across 73,083 active US Google Business Profiles. While 72.1% of rated providers maintain 4.5 stars or higher, 34.3% still operate without a linked website and 37.2% hold fewer than 10 reviews. Operators with an active website capture a median of 51 reviews compared to just 5 without one, creating a decisive 10.2x trust advantage. High-density states including Texas (5,635 listings), California (3,556 verified directory profiles), and Florida (2,733) show the widest conversion gap between digitally optimized mobile detailers and legacy walk-in bays, highlighting clear growth upside for operators offering transparent online booking, verified reviews, and recurring maintenance packages.
-            </p>
+              <p className="text-justify text-[14px] leading-[1.6] text-panda-ink2">
+                Local car detailing remains heavily fragmented across 73,083 active US Google Business Profiles. While 72.1% of rated providers maintain 4.5 stars or higher, 34.3% still operate without a linked website and 37.2% hold fewer than 10 reviews. Operators with an active website capture a median of 51 reviews compared to just 5 without one, creating a decisive 10.2x trust advantage. High-density states including Texas (5,635 listings), California (3,556 verified directory profiles), and Florida (2,733) show the widest conversion gap between digitally optimized mobile detailers and legacy walk-in bays, highlighting clear growth upside for operators offering transparent online booking, verified reviews, and recurring maintenance packages.
+              </p>
+            </div>
             <button
               type="button"
               onClick={() => setInsightExpanded((v) => !v)}
@@ -940,7 +959,7 @@ export default function ReportClient() {
             >
               <span>{insightExpanded ? "Show less" : "Read more"}</span>
               <ChevronDown
-                className={`h-3.5 w-3.5 transition-transform ${insightExpanded ? "rotate-180" : ""}`}
+                className={`h-3.5 w-3.5 transition-transform duration-300 ${insightExpanded ? "rotate-180" : ""}`}
               />
             </button>
           </div>

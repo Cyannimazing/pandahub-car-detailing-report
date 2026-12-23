@@ -1,14 +1,13 @@
 import { site } from "@/content/site.mjs";
-import BuilderCredit from "@/components/site/BuilderCredit";
 
 export default function Footer() {
   return (
     <>
-      <footer className="border-t border-panda-line bg-panda-footer pb-24 pt-12 md:pb-12">
+      <footer className="border-t border-panda-line bg-panda-footer pb-24 pt-14 md:pb-12">
         <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-0">
           {/* Top Brand & Official Trust Badges Row */}
-          <div className="flex flex-col justify-between gap-6 border-b border-panda-line pb-8 md:flex-row md:items-end">
-            <div className="max-w-sm">
+          <div className="flex flex-col justify-between gap-6 border-b border-panda-line pb-9 md:flex-row md:items-end">
+            <div className="max-w-md">
               <a
                 href="https://www.pandahub.com/"
                 target="_blank"
@@ -22,7 +21,9 @@ export default function Footer() {
                 />
               </a>
               <p className="mt-3 text-[13px] leading-[1.55] text-panda-ink2">
-                Panda Hub brings professional car detailing right to your driveway across 100+ North American cities.
+                Panda Hub brings professional car detailing right to your home.
+                <br />
+                Confidently book the best car detailers in your area today!
               </p>
             </div>
 
@@ -57,11 +58,11 @@ export default function Footer() {
           </div>
 
           {/* 5 Exact Live pandahub.com Link Columns */}
-          <div className="grid grid-cols-2 gap-8 py-9 sm:grid-cols-3 lg:grid-cols-5">
+          <div className="grid grid-cols-2 gap-8 py-10 sm:grid-cols-3 lg:grid-cols-5">
             {site.footerColumns.map((col) => (
               <div key={col.title}>
-                <h3 className="text-[16px] font-medium text-[#111317]">{col.title}</h3>
-                <ul className="mt-3.5 space-y-2.5">
+                <h3 className="text-[16px] font-medium leading-[1.35] text-[#111317]">{col.title}</h3>
+                <ul className="mt-4 space-y-3">
                   {col.links.map((lk) => {
                     const isAnchor = lk.href.startsWith("#");
                     return (
@@ -70,7 +71,7 @@ export default function Footer() {
                           href={lk.href}
                           target={isAnchor ? undefined : "_blank"}
                           rel={isAnchor ? undefined : "noopener noreferrer"}
-                          className="text-[13px] text-[#5C626E] transition hover:text-panda-blueInk"
+                          className="text-[13px] leading-[1.45] text-[#5C626E] transition hover:text-panda-blueInk"
                         >
                           {lk.label}
                         </a>
@@ -83,15 +84,15 @@ export default function Footer() {
           </div>
 
           {/* Bottom Copyright & Official 6 Social Buttons */}
-          <div className="flex flex-col items-start justify-between gap-4 border-t border-panda-line pt-6 sm:flex-row sm:items-center">
-            <div className="flex flex-wrap items-center gap-3 text-[12px] text-panda-muted">
-              <span>© 2026 Panda Hub. All rights reserved.</span>
+          <div className="flex flex-col items-start justify-between gap-4 border-t border-panda-line pt-7 sm:flex-row sm:items-center">
+            <div className="flex flex-wrap items-center gap-2.5 text-[12px] text-panda-ink2">
+              <span className="font-medium text-panda-ink">© 2026 Panda Hub. All rights reserved.</span>
               <span>•</span>
               <a
                 href="https://www.pandahub.com/privacy-policy"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:text-panda-ink"
+                className="hover:text-panda-blueInk"
               >
                 Privacy
               </a>
@@ -100,12 +101,10 @@ export default function Footer() {
                 href="https://www.pandahub.com/terms-of-service"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:text-panda-ink"
+                className="hover:text-panda-blueInk"
               >
                 Terms
               </a>
-              <span>•</span>
-              <BuilderCredit />
             </div>
 
             <div className="flex items-center gap-2.5">
