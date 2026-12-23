@@ -1,5 +1,10 @@
-import ReportClient from "@/components/ReportClient";
+import PageMotion from "@/components/motion/PageMotion";
+import ReportClient from "@/features/report/components/ReportClient";
 
 export default function Page() {
-  return <ReportClient />;
+  return (
+    <PageMotion>
+      <ReportClient />
+    </PageMotion>
+  );
 }

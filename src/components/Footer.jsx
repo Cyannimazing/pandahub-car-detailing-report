@@ -1,4 +1,5 @@
-import { FOOTER_COLUMNS, SOCIAL_LINKS } from "@/data/reportData";
+import { site } from "@/content/site.mjs";
+import BuilderCredit from "@/components/site/BuilderCredit";
 
 export default function Footer() {
   return (
@@ -57,7 +58,7 @@ export default function Footer() {
 
           {/* 5 Exact Live pandahub.com Link Columns */}
           <div className="grid grid-cols-2 gap-8 py-9 sm:grid-cols-3 lg:grid-cols-5">
-            {FOOTER_COLUMNS.map((col) => (
+            {site.footerColumns.map((col) => (
               <div key={col.title}>
                 <h3 className="text-[16px] font-medium text-[#111317]">{col.title}</h3>
                 <ul className="mt-3.5 space-y-2.5">
@@ -83,7 +84,7 @@ export default function Footer() {
 
           {/* Bottom Copyright & Official 6 Social Buttons */}
           <div className="flex flex-col items-start justify-between gap-4 border-t border-panda-line pt-6 sm:flex-row sm:items-center">
-            <div className="flex flex-wrap items-center gap-2 text-[12px] text-panda-muted">
+            <div className="flex flex-wrap items-center gap-3 text-[12px] text-panda-muted">
               <span>© 2026 Panda Hub. All rights reserved.</span>
               <span>•</span>
               <a
@@ -103,10 +104,12 @@ export default function Footer() {
               >
                 Terms
               </a>
+              <span>•</span>
+              <BuilderCredit />
             </div>
 
             <div className="flex items-center gap-2.5">
-              {SOCIAL_LINKS.map((soc) => (
+              {site.socialLinks.map((soc) => (
                 <a
                   key={soc.name}
                   href={soc.href}

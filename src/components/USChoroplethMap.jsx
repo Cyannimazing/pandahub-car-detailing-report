@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
-import { US_STATES_DATA } from "@/data/reportData";
+import { US_STATES_DATA } from "@/content/report.mjs";
 
 const STATE_BY_CODE = Object.fromEntries(US_STATES_DATA.map((s) => [s.code, s]));
 

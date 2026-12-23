@@ -1,6 +1,8 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useRef, useLayoutEffect } from "react";
+import { createPortal } from "react-dom";
+import { gsap } from "gsap";
 import {
   ArrowDown,
   ArrowRight,
@@ -50,7 +52,7 @@ import {
   SERVICE_SEGMENTS_TABS,
   US_STATES_DATA,
   generateStatesCSV,
-} from "@/data/reportData";
+} from "@/content/report.mjs";
 
 function TrendArrowSVG({ color = "#48A3FE", fill = "rgba(72,163,254,0.12)" }) {
   return (
@@ -69,8 +71,45 @@ function TrendArrowSVG({ color = "#48A3FE", fill = "rgba(72,163,254,0.12)" }) {
 }
 
 export default function ReportClient() {
-  // Active Jump Nav state
+  // Active Jump Nav state + GSAP sliding pill ref
   const [activeSection, setActiveSection] = useState("overview");
+  const [hoveredJump, setHoveredJump] = useState(null);
+  const jumpRailRef = useRef(null);
+  const jumpHighlightRef = useRef(null);
+
+  function moveJumpHighlight(el) {
+    if (!el || !jumpRailRef.current || !jumpHighlightRef.current) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    gsap.to(jumpHighlightRef.current, {
+      x: el.offsetLeft,
+      width: el.offsetWidth,
+      height: el.offsetHeight,
+      opacity: 1,
+      duration: reduced ? 0 : 0.3,
+      ease: "power3.out",
+      overwrite: true,
+    });
+  }
+
+  function returnJumpHighlight() {
+    setHoveredJump(null);
+    const activeEl = jumpRailRef.current?.querySelector(`[data-jump="${activeSection}"]`);
+    if (activeEl) moveJumpHighlight(activeEl);
+  }
+
+  useLayoutEffect(() => {
+    const activeEl = jumpRailRef.current?.querySelector(`[data-jump="${activeSection}"]`);
+    if (activeEl) moveJumpHighlight(activeEl);
+    const ro = new ResizeObserver(() => {
+      const el = jumpRailRef.current?.querySelector(`[data-jump="${activeSection}"]`);
+      if (el) moveJumpHighlight(el);
+    });
+    if (jumpRailRef.current) ro.observe(jumpRailRef.current);
+    return () => {
+      ro.disconnect();
+      if (jumpHighlightRef.current) gsap.killTweensOf(jumpHighlightRef.current);
+    };
+  }, [activeSection]);
 
   // Section 1 Read More state (default collapsed to 3 lines!)
   const [insightExpanded, setInsightExpanded] = useState(false);
@@ -98,6 +137,24 @@ export default function ReportClient() {
   const [citeFormat, setCiteFormat] = useState("APA");
   const [licModalOpen, setLicModalOpen] = useState(false);
   const [toastMsg, setToastMsg] = useState("");
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    function onKeyDown(e) {
+      if (e.key === "Escape") {
+        setCiteModalOpen(false);
+        setLicModalOpen(false);
+      }
+    }
+    if (citeModalOpen || licModalOpen) {
+      document.addEventListener("keydown", onKeyDown);
+      return () => document.removeEventListener("keydown", onKeyDown);
+    }
+  }, [citeModalOpen, licModalOpen]);
 
   function showToast(msg) {
     setToastMsg(msg);
@@ -223,7 +280,7 @@ export default function ReportClient() {
         <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-0">
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start lg:gap-10">
             {/* HERO LEFT (Desktop 7 cols; Tablet & Mobile full top block) */}
-            <div className="flex flex-col gap-4 lg:col-span-7">
+            <div data-hero-copy className="flex flex-col gap-4 lg:col-span-7">
               {/* Breadcrumb + Open Dataset Status Pill */}
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between lg:justify-start lg:gap-4">
                 <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[12px] text-panda-muted">
@@ -361,12 +418,12 @@ export default function ReportClient() {
             </div>
 
             {/* HERO DARK PULSE CARD (Desktop Right 5 cols | Tablet 2-Col Editorial Bento | Mobile Compact Above-the-Fold) */}
-            <div className="lg:col-span-5">
+            <div data-hero-card className="lg:col-span-5">
               <div className="rounded-2xl bg-panda-ink p-4 text-white shadow-xl sm:p-5">
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-1">
                   {/* Left half on Tablet / Top half on Desktop & Mobile */}
                   <div className="flex flex-col gap-3.5">
-                    <figure className="relative overflow-hidden rounded-xl">
+                    <figure data-hero-image className="relative overflow-hidden rounded-xl">
                       <img
                         src="/images/hero-detailing.jpg"
                         alt="Mobile driveway car detailing across North America"
@@ -514,22 +571,40 @@ export default function ReportClient() {
       </section>
 
       {/* =================================================================== */}
-      {/* STICKY JUMP NAV WITH 6-STOP OPTICAL MIRAGE FADE ON TABLET / MOBILE  */}
+      {/* STICKY JUMP NAV WITH GSAP SLIDING PILL + 6-STOP MIRAGE FADE         */}
       {/* =================================================================== */}
       <div className="sticky top-0 z-20 border-b border-panda-line bg-panda-panel/95 backdrop-blur">
-        <div className="relative mx-auto max-w-[1200px] px-4 py-3 sm:px-6 lg:px-0">
-          <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pr-12 lg:overflow-visible lg:pr-0">
+        <div className="relative mx-auto max-w-[1200px] px-4 py-2.5 sm:px-6 lg:px-0">
+          <div
+            ref={jumpRailRef}
+            onMouseLeave={returnJumpHighlight}
+            className="no-scrollbar relative flex items-center gap-1.5 overflow-x-auto pr-12 lg:overflow-visible lg:pr-0"
+          >
+            <span
+              ref={jumpHighlightRef}
+              aria-hidden="true"
+              className="pointer-events-none absolute left-0 top-0 z-0 rounded-[10px] bg-panda-ink opacity-0 shadow-sm will-change-transform"
+            />
             {JUMP_SECTIONS.map((sec) => {
-              const isAct = activeSection === sec.id;
+              const isHighlighted = (hoveredJump || activeSection) === sec.id;
               return (
                 <a
                   key={sec.id}
                   href={`#${sec.id}`}
+                  data-jump={sec.id}
+                  onMouseEnter={(e) => {
+                    setHoveredJump(sec.id);
+                    moveJumpHighlight(e.currentTarget);
+                  }}
+                  onFocus={(e) => {
+                    setHoveredJump(sec.id);
+                    moveJumpHighlight(e.currentTarget);
+                  }}
                   onClick={() => setActiveSection(sec.id)}
-                  className={`shrink-0 rounded-[10px] px-3.5 py-2 text-[13px] font-medium transition ${
-                    isAct
-                      ? "bg-panda-ink text-white shadow-sm"
-                      : "border border-panda-line bg-white text-panda-ink2 hover:border-panda-blue hover:text-panda-ink"
+                  className={`relative z-10 shrink-0 rounded-[10px] px-3.5 py-2 text-[13px] font-medium transition-colors duration-200 ${
+                    isHighlighted
+                      ? "text-white"
+                      : "text-panda-ink2 hover:text-panda-ink"
                   }`}
                 >
                   {sec.label}
@@ -561,9 +636,9 @@ export default function ReportClient() {
           </div>
 
           {/* 6 KPI Cards Grid (1-col Mobile, 2-col Tablet, 3-col Desktop — 0px diff via CSS grid stretch!) */}
-          <div className="mt-7 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <div data-reveal-grid className="mt-7 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
             {/* KPI 1: 73,083 */}
-            <div className="flex flex-col justify-between gap-4 rounded-2xl border border-panda-line bg-white p-5 shadow-[0_2px_10px_rgba(17,19,23,0.03)]">
+            <div className="card-lift flex flex-col justify-between gap-4 rounded-2xl border border-panda-line bg-white p-5 shadow-[0_2px_10px_rgba(17,19,23,0.03)]">
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between">
                   <div className="inline-flex items-center gap-2 font-mono text-[10.5px] font-medium uppercase tracking-[0.08em] text-panda-muted">
@@ -599,7 +674,7 @@ export default function ReportClient() {
             </div>
 
             {/* KPI 2: 24 */}
-            <div className="flex flex-col justify-between gap-4 rounded-2xl border border-panda-line bg-white p-5 shadow-[0_2px_10px_rgba(17,19,23,0.03)]">
+            <div className="card-lift flex flex-col justify-between gap-4 rounded-2xl border border-panda-line bg-white p-5 shadow-[0_2px_10px_rgba(17,19,23,0.03)]">
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between">
                   <div className="inline-flex items-center gap-2 font-mono text-[10.5px] font-medium uppercase tracking-[0.08em] text-panda-muted">
@@ -631,7 +706,7 @@ export default function ReportClient() {
             </div>
 
             {/* KPI 3: 34.3% */}
-            <div className="flex flex-col justify-between gap-4 rounded-2xl border border-panda-line bg-white p-5 shadow-[0_2px_10px_rgba(17,19,23,0.03)]">
+            <div className="card-lift flex flex-col justify-between gap-4 rounded-2xl border border-panda-line bg-white p-5 shadow-[0_2px_10px_rgba(17,19,23,0.03)]">
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between">
                   <div className="inline-flex items-center gap-2 font-mono text-[10.5px] font-medium uppercase tracking-[0.08em] text-panda-muted">
@@ -662,7 +737,7 @@ export default function ReportClient() {
             </div>
 
             {/* KPI 4: 37.2% */}
-            <div className="flex flex-col justify-between gap-4 rounded-2xl border border-panda-line bg-white p-5 shadow-[0_2px_10px_rgba(17,19,23,0.03)]">
+            <div className="card-lift flex flex-col justify-between gap-4 rounded-2xl border border-panda-line bg-white p-5 shadow-[0_2px_10px_rgba(17,19,23,0.03)]">
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between">
                   <div className="inline-flex items-center gap-2 font-mono text-[10.5px] font-medium uppercase tracking-[0.08em] text-panda-muted">
@@ -699,7 +774,7 @@ export default function ReportClient() {
             </div>
 
             {/* KPI 5: 51 vs 5 */}
-            <div className="flex flex-col justify-between gap-4 rounded-2xl border border-panda-line bg-white p-5 shadow-[0_2px_10px_rgba(17,19,23,0.03)]">
+            <div className="card-lift flex flex-col justify-between gap-4 rounded-2xl border border-panda-line bg-white p-5 shadow-[0_2px_10px_rgba(17,19,23,0.03)]">
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between">
                   <div className="inline-flex items-center gap-2 font-mono text-[10.5px] font-medium uppercase tracking-[0.08em] text-panda-muted">
@@ -737,7 +812,7 @@ export default function ReportClient() {
             </div>
 
             {/* KPI 6: 72.1% */}
-            <div className="flex flex-col justify-between gap-4 rounded-2xl border border-panda-line bg-white p-5 shadow-[0_2px_10px_rgba(17,19,23,0.03)]">
+            <div className="card-lift flex flex-col justify-between gap-4 rounded-2xl border border-panda-line bg-white p-5 shadow-[0_2px_10px_rgba(17,19,23,0.03)]">
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between">
                   <div className="inline-flex items-center gap-2 font-mono text-[10.5px] font-medium uppercase tracking-[0.08em] text-panda-muted">
@@ -839,7 +914,7 @@ export default function ReportClient() {
           </div>
 
           {/* 4 Forecast KPI Cards */}
-          <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+          <div data-reveal-grid className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
             {activeForecast.kpis.map((kpi) => (
               <div
                 key={kpi.tag}
@@ -943,7 +1018,7 @@ export default function ReportClient() {
                 </span>
               </div>
 
-              <div className="my-6 rounded-2xl bg-panda-panel px-4 pb-5 pt-8 sm:px-6">
+              <div data-bar-chart className="my-6 rounded-2xl bg-panda-panel px-4 pb-5 pt-8 sm:px-6">
                 <div className="grid h-[220px] grid-cols-5 items-end gap-2.5 sm:gap-4">
                   {activeForecast.bars.map((bar) => {
                     const barColor =
@@ -962,6 +1037,7 @@ export default function ReportClient() {
                           {bar.value}
                         </span>
                         <div
+                          data-bar-col
                           style={{ height: `${bar.heightPct * 0.72}%` }}
                           className={`w-full rounded-t-lg transition-all duration-300 ${barColor}`}
                         />
@@ -991,7 +1067,7 @@ export default function ReportClient() {
             </div>
 
             {/* Regional Growth Momentum (5 cols) */}
-            <div className="flex flex-col justify-between rounded-2xl border border-panda-line bg-white p-5 sm:p-6 lg:col-span-5">
+            <div data-slide-x className="flex flex-col justify-between rounded-2xl border border-panda-line bg-white p-5 sm:p-6 lg:col-span-5">
               <div>
                 <h3 className="text-[16px] font-medium text-panda-ink">Regional Growth Momentum</h3>
                 <p className="mt-1 text-[13px] text-panda-ink2">
@@ -1107,7 +1183,7 @@ export default function ReportClient() {
             </div>
 
             {/* CPC & Service Pricing Index Card (5 cols) */}
-            <div className="flex flex-col justify-between rounded-2xl border border-panda-line bg-white p-5 lg:col-span-5">
+            <div data-slide-x className="flex flex-col justify-between rounded-2xl border border-panda-line bg-white p-5 lg:col-span-5">
               <div>
                 <div className="flex items-center justify-between">
                   <h3 className="text-[16px] font-medium text-panda-ink">
@@ -1611,7 +1687,7 @@ export default function ReportClient() {
               <p className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-panda-blue">
                 FIRST-PARTY PLATFORM TELEMETRY
               </p>
-              <h2 className="mt-1 text-[24px] font-normal leading-[1.22] tracking-[-0.02em] text-white md:text-[28px]">
+              <h2 data-mask-heading className="mt-1 text-[24px] font-normal leading-[1.22] tracking-[-0.02em] text-white md:text-[28px]">
                 Panda Hub Proprietary Benchmark Index &amp; Dataset Licensing
               </h2>
             </div>
@@ -1686,7 +1762,7 @@ export default function ReportClient() {
           </h2>
 
           {/* 4 Equal-Height Methodology Cards */}
-          <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+          <div data-reveal-grid className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
             {METHODOLOGY_CARDS.map((card) => (
               <div
                 key={card.tag}
@@ -1771,7 +1847,7 @@ export default function ReportClient() {
             <p className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-panda-blueInk">
               FREQUENTLY ASKED QUESTIONS
             </p>
-            <h2 className="mt-1 text-[24px] font-normal leading-[1.22] tracking-[-0.02em] text-panda-ink md:text-[28px]">
+            <h2 data-mask-heading className="mt-1 text-[24px] font-normal leading-[1.22] tracking-[-0.02em] text-panda-ink md:text-[28px]">
               Car Detailing Industry Report FAQs
             </h2>
 
@@ -1821,15 +1897,18 @@ export default function ReportClient() {
       <Footer />
 
       {/* =================================================================== */}
-      {/* MODAL 1: CITE THIS REPORT (APA / MLA / BIBTEX)                      */}
+      {/* MODAL 1: CITE THIS REPORT (PORTALED TO document.body, ESC TO CLOSE) */}
       {/* =================================================================== */}
-      {citeModalOpen && (
+      {mounted && citeModalOpen && createPortal(
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px]"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Cite This Report"
+          className="animate-backdrop fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px]"
           onClick={() => setCiteModalOpen(false)}
         >
           <div
-            className="w-full max-w-lg rounded-2xl border border-panda-line bg-white p-6 shadow-2xl"
+            className="animate-modal w-full max-w-lg rounded-2xl border border-panda-line bg-white p-6 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between gap-3">
@@ -1839,7 +1918,7 @@ export default function ReportClient() {
               <button
                 type="button"
                 onClick={() => setCiteModalOpen(false)}
-                className="inline-flex items-center gap-1 rounded-lg bg-panda-panel px-2.5 py-1 text-[12px] font-medium text-panda-ink2 hover:text-panda-ink"
+                className="inline-flex min-h-[36px] items-center gap-1 rounded-lg bg-panda-panel px-2.5 py-1 text-[12px] font-medium text-panda-ink2 hover:text-panda-ink"
               >
                 <span>Close</span>
                 <X className="h-3.5 w-3.5" />
@@ -1871,26 +1950,30 @@ export default function ReportClient() {
               <button
                 type="button"
                 onClick={handleCopyCitation}
-                className="inline-flex items-center gap-2 rounded-[10px] bg-panda-blue px-5 py-2.5 text-[14px] font-medium text-white transition hover:bg-panda-blueInk"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-[10px] bg-panda-blue px-5 py-2.5 text-[14px] font-medium text-white transition hover:bg-panda-blueInk"
               >
                 <Copy className="h-4 w-4" />
                 <span>Copy {citeFormat} Citation</span>
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* =================================================================== */}
-      {/* MODAL 2: EXECUTIVE PDF & RAW DATASET LICENSING                      */}
+      {/* MODAL 2: EXECUTIVE PDF & DATASET LICENSING (PORTALED TO body)       */}
       {/* =================================================================== */}
-      {licModalOpen && (
+      {mounted && licModalOpen && createPortal(
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px]"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Executive PDF and Raw Dataset Licensing"
+          className="animate-backdrop fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px]"
           onClick={() => setLicModalOpen(false)}
         >
           <div
-            className="w-full max-w-lg rounded-2xl border border-panda-line bg-white p-6 shadow-2xl"
+            className="animate-modal w-full max-w-lg rounded-2xl border border-panda-line bg-white p-6 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between gap-3">
@@ -1900,7 +1983,7 @@ export default function ReportClient() {
               <button
                 type="button"
                 onClick={() => setLicModalOpen(false)}
-                className="inline-flex items-center gap-1 rounded-lg bg-panda-panel px-2.5 py-1 text-[12px] font-medium text-panda-ink2 hover:text-panda-ink"
+                className="inline-flex min-h-[36px] items-center gap-1 rounded-lg bg-panda-panel px-2.5 py-1 text-[12px] font-medium text-panda-ink2 hover:text-panda-ink"
               >
                 <span>Close</span>
                 <X className="h-3.5 w-3.5" />
@@ -1936,7 +2019,7 @@ export default function ReportClient() {
               <button
                 type="button"
                 onClick={handleDownloadCSV}
-                className="inline-flex items-center justify-center gap-2 rounded-[10px] bg-panda-blue px-4 py-2.5 text-[13.5px] font-medium text-white transition hover:bg-panda-blueInk"
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[10px] bg-panda-blue px-4 py-2.5 text-[13.5px] font-medium text-white transition hover:bg-panda-blueInk"
               >
                 <Download className="h-4 w-4" />
                 <span>Download 51-State CSV</span>
@@ -1947,20 +2030,21 @@ export default function ReportClient() {
                   setLicModalOpen(false);
                   showToast("Licensing inquiry copied: research@pandahub.com");
                 }}
-                className="inline-flex items-center justify-center gap-2 rounded-[10px] border border-panda-line2 bg-white px-4 py-2.5 text-[13.5px] font-medium text-panda-ink transition hover:border-panda-blue"
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[10px] border border-panda-line2 bg-white px-4 py-2.5 text-[13.5px] font-medium text-panda-ink transition hover:border-panda-blue"
               >
                 <span>Copy Licensing Contact</span>
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* =================================================================== */}
       {/* FLOATING BOTTOM TOAST NOTIFICATION                                  */}
       {/* =================================================================== */}
-      {toastMsg && (
-        <div className="fixed bottom-20 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-full border border-white/15 bg-panda-ink px-5 py-3 text-white shadow-2xl md:bottom-6">
+      {mounted && toastMsg && createPortal(
+        <div className="animate-toast fixed bottom-20 left-1/2 z-[110] flex -translate-x-1/2 items-center gap-3 rounded-full border border-white/15 bg-panda-ink px-5 py-3 text-white shadow-2xl md:bottom-6">
           <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-panda-green/20 text-[#5CE1A5]">
             <Check className="h-3.5 w-3.5" />
           </span>
@@ -1972,7 +2056,8 @@ export default function ReportClient() {
           >
             Dismiss
           </button>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

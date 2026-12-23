@@ -58,6 +58,53 @@ body {
   );
 }
 
+/* Modal & backdrop lively entrances (THEME.md: .18s backdrop, .24s dialog) */
+@keyframes backdropIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes modalIn {
+  from { opacity: 0; transform: translateY(14px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes toastIn {
+  from { opacity: 0; transform: translate(-50%, 14px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+.animate-backdrop {
+  animation: backdropIn 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.animate-modal {
+  animation: modalIn 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.animate-toast {
+  animation: toastIn 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Restrained 6px card lift on hover (matching THEME.md Services motion) */
+.card-lift {
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 200ms ease;
+}
+.card-lift:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 14px 32px rgba(17, 19, 23, 0.08);
+  border-color: #d3e8ff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-backdrop,
+  .animate-modal,
+  .animate-toast {
+    animation: none;
+  }
+  .card-lift:hover {
+    transform: none;
+  }
+}
+
 /* Interactive US Choropleth Map path states */
 .us-map-svg svg {
   width: 100%;
