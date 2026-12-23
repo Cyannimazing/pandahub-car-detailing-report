@@ -38,7 +38,7 @@ export default function InfoTooltip({ title, body }) {
       {open && (
         <div
           role="tooltip"
-          className="absolute right-0 top-7 z-40 w-64 rounded-xl border border-white/10 bg-panda-ink p-3.5 text-left shadow-2xl"
+          className="animate-tooltip absolute right-0 top-7 z-40 w-64 rounded-xl border border-white/10 bg-panda-ink p-3.5 text-left shadow-2xl"
         >
           {/* Upward floating pointer caret */}
           <div className="absolute -top-1.5 right-2 h-3 w-3 rotate-45 border-l border-t border-white/10 bg-panda-ink" />

@@ -58,8 +58,15 @@ function TrendArrowSVG({ color = "#48A3FE", fill = "rgba(72,163,254,0.12)" }) {
   return (
     <svg viewBox="0 0 240 34" className="h-[34px] w-full overflow-visible" fill="none">
       <path d="M2 30 C75 28, 150 20, 232 7 L232 32 L2 32 Z" fill={fill} />
-      <path d="M2 30 C75 28, 150 20, 232 7" stroke={color} strokeWidth="2.2" strokeLinecap="round" />
       <path
+        data-draw-line
+        d="M2 30 C75 28, 150 20, 232 7"
+        stroke={color}
+        strokeWidth="2.2"
+        strokeLinecap="round"
+      />
+      <path
+        data-draw-line
         d="M222 3.5 L234 6.5 L226 15.5"
         stroke={color}
         strokeWidth="2.2"
@@ -71,11 +78,23 @@ function TrendArrowSVG({ color = "#48A3FE", fill = "rgba(72,163,254,0.12)" }) {
 }
 
 export default function ReportClient() {
-  // Active Jump Nav state + GSAP sliding pill ref
+  // Active Jump Nav state + GSAP sliding pill ref + reading progress bar
   const [activeSection, setActiveSection] = useState("overview");
   const [hoveredJump, setHoveredJump] = useState(null);
+  const [readProgress, setReadProgress] = useState(0);
   const jumpRailRef = useRef(null);
   const jumpHighlightRef = useRef(null);
+
+  useEffect(() => {
+    function updateProgress() {
+      const doc = document.documentElement;
+      const max = doc.scrollHeight - window.innerHeight;
+      setReadProgress(max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0);
+    }
+    updateProgress();
+    window.addEventListener("scroll", updateProgress, { passive: true });
+    return () => window.removeEventListener("scroll", updateProgress);
+  }, []);
 
   function moveJumpHighlight(el) {
     if (!el || !jumpRailRef.current || !jumpHighlightRef.current) return;
@@ -276,11 +295,12 @@ export default function ReportClient() {
       {/* HERO: OPEN-DATA COMMAND DECK                                        */}
       {/* Responsive: Desktop 2-Col | Tablet 2-Col Dark Bento | Mobile First  */}
       {/* =================================================================== */}
-      <section className="border-b border-panda-line bg-white py-6 md:py-8 lg:py-11">
+      <section className="border-b border-panda-line bg-white py-6 md:py-8 lg:py-10">
         <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-0">
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start lg:gap-10">
-            {/* HERO LEFT (Desktop 7 cols; Tablet & Mobile full top block) */}
-            <div data-hero-copy className="flex flex-col gap-4 lg:col-span-7">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[720px_1fr] lg:items-stretch lg:gap-10">
+            {/* HERO LEFT (Exact 720px Figma width, aligned bottom-to-bottom with right Dark Pulse Card!) */}
+            <div data-hero-copy className="flex flex-col justify-between gap-5">
+              <div className="flex flex-col gap-4">
               {/* Breadcrumb + Open Dataset Status Pill */}
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between lg:justify-start lg:gap-4">
                 <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[12px] text-panda-muted">
@@ -339,31 +359,32 @@ export default function ReportClient() {
                 </div>
               </div>
 
-              {/* Open-Data Trust Strip: Single-Row Sideways Scroll + Mirage Fade on Mobile! */}
+              {/* Open-Data Trust Strip: ALL 4 pills strictly 1 single line on Tablet/Desktop (exact Figma!), sideways scroll + Mirage Fade on Mobile */}
               <div className="relative">
-                <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pr-10 sm:flex-wrap sm:overflow-visible sm:pr-0">
-                  <span className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-panda-line bg-panda-panel px-3 py-1.5 text-[12px] font-medium text-panda-ink2">
+                <div className="no-scrollbar flex flex-nowrap items-center gap-2 overflow-x-auto pr-10 md:overflow-visible md:pr-0">
+                  <span className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-panda-line bg-panda-panel px-2.5 py-1.5 text-[11.5px] font-medium text-panda-ink2">
                     <ShieldCheck className="h-3.5 w-3.5 text-panda-ink2" />
                     CC BY 4.0 License
                   </span>
-                  <span className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-panda-line bg-panda-panel px-3 py-1.5 text-[12px] font-medium text-panda-ink2">
+                  <span className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-panda-line bg-panda-panel px-2.5 py-1.5 text-[11.5px] font-medium text-panda-ink2">
                     <MapPin className="h-3.5 w-3.5 text-panda-ink2" />
                     73,083 GBP Listings
                   </span>
-                  <span className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-panda-line bg-panda-panel px-3 py-1.5 text-[12px] font-medium text-panda-ink2">
+                  <span className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-panda-line bg-panda-panel px-2.5 py-1.5 text-[11.5px] font-medium text-panda-ink2">
                     <Globe className="h-3.5 w-3.5 text-panda-ink2" />
                     51 US Jurisdictions
                   </span>
-                  <span className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-panda-blue100 bg-panda-blue50 px-3 py-1.5 text-[12px] font-medium text-panda-blueInk">
+                  <span className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-panda-blue100 bg-panda-blue50 px-2.5 py-1.5 text-[11.5px] font-medium text-panda-blueInk">
                     <Sparkles className="h-3.5 w-3.5 text-panda-blueInk" />
                     Panda Hub Research Desk
                   </span>
                 </div>
-                <div className="mirage-fade-white pointer-events-none absolute inset-y-0 right-0 w-10 sm:hidden" />
+                <div className="mirage-fade-white pointer-events-none absolute inset-y-0 right-0 w-10 md:hidden" />
               </div>
 
-              {/* Desktop-only 3-Col Executive Highlights (on Mobile/Tablet they anchor below the Dark Bento!) */}
-              <div className="mt-2 hidden lg:block">
+              {/* Desktop-only 3-Col Executive Highlights with exact 1px Figma divider above */}
+              </div>
+              <div className="hidden border-t border-panda-line pt-5 lg:block">
                 <p className="font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-panda-muted">
                   2026 EXECUTIVE HIGHLIGHTS · CLICK TO JUMP
                 </p>
@@ -417,17 +438,17 @@ export default function ReportClient() {
               </div>
             </div>
 
-            {/* HERO DARK PULSE CARD (Desktop Right 5 cols | Tablet 2-Col Editorial Bento | Mobile Compact Above-the-Fold) */}
-            <div data-hero-card className="lg:col-span-5">
-              <div className="rounded-2xl bg-panda-ink p-4 text-white shadow-xl sm:p-5">
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-1">
+            {/* HERO DARK PULSE CARD (Exact 440px Figma card on Desktop | 2-Col Editorial Bento on Tablet) */}
+            <div data-hero-card className="flex">
+              <div className="flex w-full flex-col justify-between rounded-2xl bg-panda-ink p-5 text-white shadow-xl sm:p-6">
+                <div className="grid flex-1 grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-1">
                   {/* Left half on Tablet / Top half on Desktop & Mobile */}
-                  <div className="flex flex-col gap-3.5">
+                  <div className="flex flex-col gap-4">
                     <figure data-hero-image className="relative overflow-hidden rounded-xl">
                       <img
                         src="/images/hero-detailing.jpg"
                         alt="Mobile driveway car detailing across North America"
-                        className="aspect-[2.1/1] w-full object-cover object-center md:aspect-[1.8/1] lg:aspect-[2.2/1]"
+                        className="aspect-[2.1/1] w-full object-cover object-[center_22%] md:aspect-[1.8/1] lg:aspect-[2.23/1]"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
                       <figcaption className="absolute bottom-2.5 left-3 font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-white/90">
@@ -445,7 +466,13 @@ export default function ReportClient() {
                     </div>
 
                     <div className="flex items-center gap-3">
-                      <span className="text-[32px] font-light leading-none tracking-[-0.02em] text-white sm:text-[36px]">
+                      <span
+                        data-count-to="45.9"
+                        data-count-prefix="$"
+                        data-count-suffix="B"
+                        data-count-decimals="1"
+                        className="text-[32px] font-light leading-none tracking-[-0.02em] text-white sm:text-[36px]"
+                      >
                         $45.9B
                       </span>
                       <span className="text-[12px] leading-[1.35] text-white/70">
@@ -458,19 +485,23 @@ export default function ReportClient() {
 
                   {/* Right half on Tablet (glass inner panel) / Bottom half on Desktop & Mobile */}
                   <div className="flex flex-col justify-between gap-3.5 md:rounded-xl md:border md:border-white/10 md:bg-white/[0.04] md:p-4 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0">
-                    {/* 4-Bar Mini Forecast Chart */}
-                    <div className="rounded-xl bg-white/[0.05] px-3 pb-2.5 pt-4">
-                      <div className="grid h-[86px] grid-cols-4 items-end gap-2.5">
+                    {/* 4-Bar Mini Forecast Chart (exact Figma breathing space all around!) */}
+                    <div data-bar-chart className="rounded-xl bg-white/[0.05] px-4 pb-4 pt-5">
+                      <div className="grid min-h-[104px] grid-cols-4 items-end gap-3">
                         {[
                           { yr: "2025", val: "$43.5B", h: "h-7", col: "bg-[#656E7E]" },
                           { yr: "2026", val: "$45.9B", h: "h-9", col: "bg-panda-blue" },
                           { yr: "2031", val: "$59.6B", h: "h-12", col: "bg-[#60B0FF]" },
                           { yr: "2033", val: "$70.8B", h: "h-16", col: "bg-panda-green" },
                         ].map((b) => (
-                          <div key={b.yr} className="flex flex-col items-center gap-1">
-                            <span className="font-mono text-[9.5px] font-medium text-white/90">{b.val}</span>
-                            <div className={`${b.h} w-full rounded-[4px] ${b.col}`} />
-                            <span className="font-mono text-[9.5px] text-white/55">{b.yr}</span>
+                          <div key={b.yr} className="flex flex-col items-center gap-1.5">
+                            <span className="font-mono text-[10px] font-medium leading-none text-white/90">
+                              {b.val}
+                            </span>
+                            <div data-bar-col className={`${b.h} w-full rounded-[5px] ${b.col}`} />
+                            <span className="pt-0.5 font-mono text-[10px] leading-none text-white/60">
+                              {b.yr}
+                            </span>
                           </div>
                         ))}
                       </div>
@@ -572,8 +603,12 @@ export default function ReportClient() {
 
       {/* =================================================================== */}
       {/* STICKY JUMP NAV WITH GSAP SLIDING PILL + 6-STOP MIRAGE FADE         */}
+      {/* Docks directly beneath fixed/sticky Panda Hub Header                */}
       {/* =================================================================== */}
-      <div className="sticky top-0 z-20 border-b border-panda-line bg-panda-panel/95 backdrop-blur">
+      <div
+        style={{ top: "var(--header-h, 113px)" }}
+        className="sticky z-30 border-b border-panda-line bg-panda-panel/95 backdrop-blur-md transition-[top] duration-200"
+      >
         <div className="relative mx-auto max-w-[1200px] px-4 py-2.5 sm:px-6 lg:px-0">
           <div
             ref={jumpRailRef}
@@ -601,10 +636,10 @@ export default function ReportClient() {
                     moveJumpHighlight(e.currentTarget);
                   }}
                   onClick={() => setActiveSection(sec.id)}
-                  className={`relative z-10 shrink-0 rounded-[10px] px-3.5 py-2 text-[13px] font-medium transition-colors duration-200 ${
+                  className={`relative z-10 shrink-0 rounded-[10px] border px-3.5 py-2 text-[13px] font-medium transition-colors duration-200 ${
                     isHighlighted
-                      ? "text-white"
-                      : "text-panda-ink2 hover:text-panda-ink"
+                      ? "border-transparent bg-transparent text-white"
+                      : "border-panda-line bg-white text-panda-ink2 hover:border-panda-blue hover:text-panda-ink"
                   }`}
                 >
                   {sec.label}
@@ -614,12 +649,19 @@ export default function ReportClient() {
           </div>
           <div className="mirage-fade-panel pointer-events-none absolute inset-y-1 right-0 w-16 lg:hidden" />
         </div>
+        {/* Subtle 2px live reading progress hairline */}
+        <div className="h-[2px] w-full bg-transparent">
+          <div
+            style={{ transform: `scaleX(${readProgress})` }}
+            className="h-full origin-left bg-panda-blue transition-transform duration-150 ease-out"
+          />
+        </div>
       </div>
 
       {/* =================================================================== */}
       {/* SECTION 1: US GBP BENCHMARK (6 HIGH-CRAFT KPI CARDS + READ MORE)    */}
       {/* =================================================================== */}
-      <section id="overview" className="scroll-mt-20 border-b border-panda-line bg-white py-12 lg:py-16">
+      <section id="overview" className="scroll-mt-44 border-b border-panda-line bg-white py-12 lg:py-16">
         <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-0">
           <div className="flex flex-col justify-between gap-3 md:flex-row md:items-end">
             <div>
@@ -650,7 +692,13 @@ export default function ReportClient() {
                     body="Total verified auto detailing and car wash Google Business Profiles audited across all 50 US states plus Washington, DC."
                   />
                 </div>
-                <p className="text-[32px] font-light leading-none tracking-[-0.02em] text-panda-ink">73,083</p>
+                <p
+                  data-count-to="73083"
+                  data-count-comma="true"
+                  className="text-[32px] font-light leading-none tracking-[-0.02em] text-panda-ink"
+                >
+                  73,083
+                </p>
                 <p className="text-[15px] font-medium text-panda-ink">Active US Google Listings</p>
                 <p className="text-justify text-[13px] leading-[1.5] text-panda-ink2">
                   Tracked auto detailers and car washes across all 50 states plus DC, anchored by Texas, California, and Florida.
@@ -686,7 +734,12 @@ export default function ReportClient() {
                     body="Half of all tracked US car detailing Google Business Profiles have 24 or fewer total customer reviews."
                   />
                 </div>
-                <p className="text-[32px] font-light leading-none tracking-[-0.02em] text-panda-ink">24</p>
+                <p
+                  data-count-to="24"
+                  className="text-[32px] font-light leading-none tracking-[-0.02em] text-panda-ink"
+                >
+                  24
+                </p>
                 <p className="text-[15px] font-medium text-panda-ink">Median Google Review Count</p>
                 <p className="text-justify text-[13px] leading-[1.5] text-panda-ink2">
                   National midpoint across all listed detailing operators, highlighting substantial room for digital reputation growth.
@@ -718,7 +771,14 @@ export default function ReportClient() {
                     body="34.3% of active US detailing profiles (over 25,000 operators) have no linked website URL on their Google Business Profile."
                   />
                 </div>
-                <p className="text-[32px] font-light leading-none tracking-[-0.02em] text-panda-ink">34.3%</p>
+                <p
+                  data-count-to="34.3"
+                  data-count-decimals="1"
+                  data-count-suffix="%"
+                  className="text-[32px] font-light leading-none tracking-[-0.02em] text-panda-ink"
+                >
+                  34.3%
+                </p>
                 <p className="text-[15px] font-medium text-panda-ink">Listings With No Website</p>
                 <p className="text-justify text-[13px] leading-[1.5] text-panda-ink2">
                   Over one in three local operators lack a linked website URL, losing high-intent online quote and booking traffic.
@@ -749,7 +809,14 @@ export default function ReportClient() {
                     body="37.2% of US detailing profiles hold fewer than 10 reviews, reducing conversion in local map packs."
                   />
                 </div>
-                <p className="text-[32px] font-light leading-none tracking-[-0.02em] text-panda-ink">37.2%</p>
+                <p
+                  data-count-to="37.2"
+                  data-count-decimals="1"
+                  data-count-suffix="%"
+                  className="text-[32px] font-light leading-none tracking-[-0.02em] text-panda-ink"
+                >
+                  37.2%
+                </p>
                 <p className="text-[15px] font-medium text-panda-ink">Listings Under 10 Reviews</p>
                 <p className="text-justify text-[13px] leading-[1.5] text-panda-ink2">
                   Nearly four in ten businesses lack sufficient social proof to rank competitively in Google Map Pack searches.
@@ -824,7 +891,14 @@ export default function ReportClient() {
                     body="72.1% of rated detailing providers maintain 4.5 stars or higher, meaning review volume and online booking UX separate top winners."
                   />
                 </div>
-                <p className="text-[32px] font-light leading-none tracking-[-0.02em] text-panda-ink">72.1%</p>
+                <p
+                  data-count-to="72.1"
+                  data-count-decimals="1"
+                  data-count-suffix="%"
+                  className="text-[32px] font-light leading-none tracking-[-0.02em] text-panda-ink"
+                >
+                  72.1%
+                </p>
                 <p className="text-[15px] font-medium text-panda-ink">Rated 4.5 Stars or Higher</p>
                 <p className="text-justify text-[13px] leading-[1.5] text-panda-ink2">
                   Service satisfaction is consistently high across rated detailers, shifting competition toward convenience and review count.
@@ -876,7 +950,7 @@ export default function ReportClient() {
       {/* =================================================================== */}
       {/* SECTION 2: GLOBAL MARKET SIZE & FORECAST (GRAND VIEW vs MORDOR)     */}
       {/* =================================================================== */}
-      <section id="forecast" className="scroll-mt-20 border-b border-panda-line bg-panda-panel py-12 lg:py-16">
+      <section id="forecast" className="scroll-mt-44 border-b border-panda-line bg-panda-panel py-12 lg:py-16">
         <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-0">
           {/* Header + Source Switcher Toggle */}
           <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
@@ -1018,8 +1092,8 @@ export default function ReportClient() {
                 </span>
               </div>
 
-              <div data-bar-chart className="my-6 rounded-2xl bg-panda-panel px-4 pb-5 pt-8 sm:px-6">
-                <div className="grid h-[220px] grid-cols-5 items-end gap-2.5 sm:gap-4">
+              <div data-bar-chart className="my-6 rounded-2xl bg-panda-panel px-5 pb-6 pt-8 sm:px-7">
+                <div className="grid h-[236px] grid-cols-5 items-end gap-3 sm:gap-5">
                   {activeForecast.bars.map((bar) => {
                     const barColor =
                       bar.tone === "slate"
@@ -1090,7 +1164,7 @@ export default function ReportClient() {
                         {r.badge}
                       </span>
                     </div>
-                    <div className="mt-2 grid grid-cols-8 gap-1">
+                    <div data-segment-row className="mt-2 grid grid-cols-8 gap-1">
                       {Array.from({ length: 8 }).map((_, idx) => (
                         <div
                           key={idx}
@@ -1127,7 +1201,7 @@ export default function ReportClient() {
       {/* =================================================================== */}
       {/* SECTION 3: US STATE DEMAND, 51-STATE MAP, CPC & PAGINATED TABLE     */}
       {/* =================================================================== */}
-      <section id="state-demand" className="scroll-mt-20 border-b border-panda-line bg-white py-12 lg:py-16">
+      <section id="state-demand" className="scroll-mt-44 border-b border-panda-line bg-white py-12 lg:py-16">
         <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-0">
           <div className="flex flex-col justify-between gap-3 md:flex-row md:items-end">
             <div>
@@ -1227,7 +1301,7 @@ export default function ReportClient() {
           </div>
 
           {/* Interactive Table Toolbar (Search + Filter Pills + View Switcher + Copy CSV) */}
-          <div id="state-table-anchor" className="scroll-mt-24 mt-8 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <div id="state-table-anchor" className="scroll-mt-44 mt-8 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
               {/* Search Box */}
               <div className="relative w-full sm:w-60">
@@ -1338,7 +1412,7 @@ export default function ReportClient() {
                     <div className="col-span-2 pl-6">DEMAND</div>
                     <div className="col-span-2 text-right">COVERAGE</div>
                   </div>
-                  <div className="divide-y divide-panda-line">
+                  <div key={`${safePage}-${stateFilter}-${searchQuery}`} className="animate-row-in divide-y divide-panda-line">
                     {pagedStates.map((st) => (
                       <div
                         key={st.code}
@@ -1545,7 +1619,7 @@ export default function ReportClient() {
       {/* =================================================================== */}
       {/* SECTION 4: SERVICE SEGMENTS (3-TAB) & CONSUMER HABITS               */}
       {/* =================================================================== */}
-      <section id="segments" className="scroll-mt-20 border-b border-panda-line bg-panda-panel py-12 lg:py-16">
+      <section id="segments" className="scroll-mt-44 border-b border-panda-line bg-panda-panel py-12 lg:py-16">
         <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-0">
           <div className="mb-7">
             <p className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-panda-blueInk">
@@ -1630,7 +1704,7 @@ export default function ReportClient() {
             </div>
 
             {/* Right 6 Cols: Consumer Habits 2x2 KPI Grid + NAICS Strip */}
-            <div id="habits" className="scroll-mt-24 flex flex-col justify-between gap-4 lg:col-span-6">
+            <div id="habits" className="scroll-mt-44 flex flex-col justify-between gap-4 lg:col-span-6">
               <div className="grid flex-1 grid-cols-1 gap-4 sm:grid-cols-2">
                 {CONSUMER_HABITS.map((h, i) => (
                   <div
@@ -1680,7 +1754,7 @@ export default function ReportClient() {
       {/* =================================================================== */}
       {/* SECTION 5: DARK PANDA HUB PROPRIETARY INDEX & DATASET LICENSING     */}
       {/* =================================================================== */}
-      <section id="proprietary" className="scroll-mt-20 bg-panda-ink py-14 text-white lg:py-16">
+      <section id="proprietary" className="scroll-mt-44 bg-panda-ink py-14 text-white lg:py-16">
         <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-0">
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div>
@@ -1752,7 +1826,7 @@ export default function ReportClient() {
       {/* =================================================================== */}
       {/* SECTION 6: METHODOLOGY, PARHAM K. AUTHORITY, SHARE BAR & 5 FAQS     */}
       {/* =================================================================== */}
-      <section id="methodology" className="scroll-mt-20 bg-white py-12 lg:py-16">
+      <section id="methodology" className="scroll-mt-44 bg-white py-12 lg:py-16">
         <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-0">
           <p className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-panda-blueInk">
             DATA VERIFICATION &amp; SOURCES
@@ -1766,7 +1840,7 @@ export default function ReportClient() {
             {METHODOLOGY_CARDS.map((card) => (
               <div
                 key={card.tag}
-                className="flex flex-col justify-between rounded-2xl border border-panda-line bg-panda-panel p-5"
+                className="card-lift flex flex-col justify-between rounded-2xl border border-panda-line bg-panda-panel p-5"
               >
                 <div>
                   <p className="font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-panda-blueInk">
@@ -1843,7 +1917,7 @@ export default function ReportClient() {
           </div>
 
           {/* Interactive FAQs (1 Open by Default: Q01) */}
-          <div id="faqs" className="scroll-mt-24 mt-12">
+          <div id="faqs" className="scroll-mt-44 mt-12">
             <p className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-panda-blueInk">
               FREQUENTLY ASKED QUESTIONS
             </p>
@@ -1857,7 +1931,7 @@ export default function ReportClient() {
                 return (
                   <div
                     key={item.num}
-                    className={`rounded-2xl border transition ${
+                    className={`rounded-2xl border transition-all duration-300 ${
                       isOpen
                         ? "border-panda-blue bg-white shadow-sm"
                         : "border-panda-line bg-panda-panel hover:border-panda-line2"
@@ -1867,7 +1941,7 @@ export default function ReportClient() {
                       type="button"
                       aria-expanded={isOpen}
                       onClick={() => setOpenFaq(isOpen ? "" : item.num)}
-                      className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left"
+                      className="flex min-h-[56px] w-full items-center justify-between gap-4 px-5 py-4 text-left"
                     >
                       <div className="flex items-center gap-3">
                         <span className="font-mono text-[12px] font-medium text-panda-blueInk">
@@ -1875,17 +1949,23 @@ export default function ReportClient() {
                         </span>
                         <span className="text-[14.5px] font-medium text-panda-ink">{item.q}</span>
                       </div>
-                      <span className={isOpen ? "text-panda-blueInk" : "text-panda-muted"}>
+                      <span
+                        className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full transition-transform duration-300 ${
+                          isOpen ? "rotate-180 text-panda-blueInk" : "text-panda-muted"
+                        }`}
+                      >
                         {isOpen ? <Minus className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
                       </span>
                     </button>
-                    {isOpen && (
-                      <div className="px-5 pb-5 pl-12">
-                        <p className="text-justify text-[13.5px] leading-[1.6] text-panda-ink2">
-                          {item.a}
-                        </p>
+                    <div className="faq-body-grid" data-open={isOpen ? "true" : "false"}>
+                      <div className="faq-body-inner">
+                        <div className="px-5 pb-5 pl-12">
+                          <p className="text-justify text-[13.5px] leading-[1.6] text-panda-ink2">
+                            {item.a}
+                          </p>
+                        </div>
                       </div>
-                    )}
+                    </div>
                   </div>
                 );
               })}
