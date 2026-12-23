@@ -312,9 +312,9 @@ export default function ReportClient() {
       {/* HERO: OPEN-DATA COMMAND DECK                                        */}
       {/* Responsive: Desktop 2-Col | Tablet 2-Col Dark Bento | Mobile First  */}
       {/* =================================================================== */}
-      <section className="border-b border-panda-line bg-white py-6 md:py-8 lg:py-10">
-        <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-0">
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[720px_1fr] lg:items-stretch lg:gap-10">
+      <section className="border-b border-panda-line bg-white py-8 md:py-10 lg:py-14">
+        <div className="mx-auto max-w-[1280px] px-5 sm:px-8 xl:px-0">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[760px_1fr] lg:items-stretch lg:gap-12">
             {/* HERO LEFT (Exact 720px Figma width, aligned bottom-to-bottom with right Dark Pulse Card!) */}
             <div data-hero-copy className="flex flex-col justify-between gap-5">
               <div className="flex flex-col gap-4">
@@ -337,21 +337,21 @@ export default function ReportClient() {
                 </span>
               </div>
 
-              {/* H1 */}
-              <h1 className="text-[32px] font-normal leading-[1.14] tracking-[-0.025em] text-panda-ink md:text-[46px] lg:text-[48px]">
+              {/* H1 matching live pandahub.com Poppins 52px Regular */}
+              <h1 className="text-[32px] font-normal leading-[1.15] tracking-[-0.02em] text-[#1D1F24] md:text-[46px] lg:text-[52px]">
                 US &amp; Global Car Detailing Industry Report (2026)
               </h1>
 
-              {/* Justified Lead Copy */}
-              <p className="text-justify text-[16px] font-light leading-[1.58] text-panda-ink2 md:text-[18px]">
+              {/* Lead Copy matching live pandahub.com 17px Regular #525866 */}
+              <p className="text-[16px] font-normal leading-[1.6] text-[#525866] md:text-[17px]">
                 An open, citation-ready dataset tracking the $45.9B global car detailing market, 73,083 active US Google Business listings across 51 jurisdictions, NAICS labor totals, and Panda Hub mobile detailing benchmarks.
               </p>
 
-              {/* Smart Responsive CTAs: Full-width + 50/50 split on Mobile, inline row on Tablet/Desktop */}
+              {/* Smart Responsive CTAs matching pandahub.com crisp 8px button radius */}
               <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
                 <a
                   href="#overview"
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-[10px] bg-panda-blue px-5 py-2.5 text-[14px] font-medium text-white shadow-sm transition hover:bg-panda-blueInk sm:w-auto sm:text-[15px]"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-[8px] bg-panda-blue px-6 py-3 text-[14.5px] font-medium text-white shadow-sm transition hover:bg-panda-blueInk sm:w-auto"
                 >
                   <span>Explore the data</span>
                   <ArrowDown className="h-4 w-4" />
@@ -360,7 +360,7 @@ export default function ReportClient() {
                   <button
                     type="button"
                     onClick={() => setCiteModalOpen(true)}
-                    className="inline-flex items-center justify-center gap-2 rounded-[10px] border border-panda-line2 bg-white px-4 py-2.5 text-[13.5px] font-medium text-panda-ink transition hover:border-panda-blue hover:bg-panda-blue50 sm:text-[14px]"
+                    className="inline-flex items-center justify-center gap-2 rounded-[8px] border border-panda-line2 bg-white px-5 py-3 text-[14px] font-medium text-panda-ink transition hover:border-panda-blue hover:bg-panda-blue50"
                   >
                     <Quote className="h-4 w-4 text-panda-ink2" />
                     <span>Cite this report</span>
@@ -368,7 +368,7 @@ export default function ReportClient() {
                   <button
                     type="button"
                     onClick={handleCopyCSV}
-                    className="inline-flex items-center justify-center gap-2 rounded-[10px] border border-panda-line2 bg-white px-4 py-2.5 text-[13.5px] font-medium text-panda-ink transition hover:border-panda-blue hover:bg-panda-blue50 sm:text-[14px]"
+                    className="inline-flex items-center justify-center gap-2 rounded-[8px] border border-panda-line2 bg-white px-5 py-3 text-[14px] font-medium text-panda-ink transition hover:border-panda-blue hover:bg-panda-blue50"
                   >
                     <Table2 className="h-4 w-4 text-panda-ink2" />
                     <span>Copy CSV</span>
@@ -623,10 +623,10 @@ export default function ReportClient() {
       {/* Docks directly beneath fixed/sticky Panda Hub Header                */}
       {/* =================================================================== */}
       <div
-        style={{ top: "var(--header-h, 113px)" }}
+        style={{ top: "var(--header-h, 117px)" }}
         className="sticky z-30 border-b border-panda-line bg-panda-panel/95 backdrop-blur-md transition-[top] duration-200"
       >
-        <div className="relative mx-auto max-w-[1200px] px-4 py-2.5 sm:px-6 lg:px-0">
+        <div className="relative mx-auto max-w-[1280px] px-5 py-2.5 sm:px-8 xl:px-0">
           <div
             ref={jumpRailRef}
             onMouseLeave={returnJumpHighlight}
@@ -679,7 +679,7 @@ export default function ReportClient() {
       {/* SECTION 1: US GBP BENCHMARK (6 HIGH-CRAFT KPI CARDS + READ MORE)    */}
       {/* =================================================================== */}
       <section id="overview" className="scroll-mt-44 border-b border-panda-line bg-white py-12 lg:py-16">
-        <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-0">
+        <div className="mx-auto max-w-[1280px] px-5 sm:px-8 xl:px-0">
           <div className="flex flex-col justify-between gap-3 md:flex-row md:items-end">
             <div>
               <p className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-panda-blueInk">
@@ -970,7 +970,7 @@ export default function ReportClient() {
       {/* SECTION 2: GLOBAL MARKET SIZE & FORECAST (GRAND VIEW vs MORDOR)     */}
       {/* =================================================================== */}
       <section id="forecast" className="scroll-mt-44 border-b border-panda-line bg-panda-panel py-12 lg:py-16">
-        <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-0">
+        <div className="mx-auto max-w-[1280px] px-5 sm:px-8 xl:px-0">
           {/* Header + Source Switcher Toggle */}
           <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
             <div>
@@ -1221,7 +1221,7 @@ export default function ReportClient() {
       {/* SECTION 3: US STATE DEMAND, 51-STATE MAP, CPC & PAGINATED TABLE     */}
       {/* =================================================================== */}
       <section id="state-demand" className="scroll-mt-44 border-b border-panda-line bg-white py-12 lg:py-16">
-        <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-0">
+        <div className="mx-auto max-w-[1280px] px-5 sm:px-8 xl:px-0">
           <div className="flex flex-col justify-between gap-3 md:flex-row md:items-end">
             <div>
               <p className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-panda-blueInk">
@@ -1639,7 +1639,7 @@ export default function ReportClient() {
       {/* SECTION 4: SERVICE SEGMENTS (3-TAB) & CONSUMER HABITS               */}
       {/* =================================================================== */}
       <section id="segments" className="scroll-mt-44 border-b border-panda-line bg-panda-panel py-12 lg:py-16">
-        <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-0">
+        <div className="mx-auto max-w-[1280px] px-5 sm:px-8 xl:px-0">
           <div className="mb-7">
             <p className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-panda-blueInk">
               CATEGORY BREAKDOWN &amp; DRIVER BEHAVIOR
@@ -1774,7 +1774,7 @@ export default function ReportClient() {
       {/* SECTION 5: DARK PANDA HUB PROPRIETARY INDEX & DATASET LICENSING     */}
       {/* =================================================================== */}
       <section id="proprietary" className="scroll-mt-44 bg-panda-ink py-14 text-white lg:py-16">
-        <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-0">
+        <div className="mx-auto max-w-[1280px] px-5 sm:px-8 xl:px-0">
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div>
               <p className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-panda-blue">
@@ -1846,7 +1846,7 @@ export default function ReportClient() {
       {/* SECTION 6: METHODOLOGY, PARHAM K. AUTHORITY, SHARE BAR & 5 FAQS     */}
       {/* =================================================================== */}
       <section id="methodology" className="scroll-mt-44 bg-white py-12 lg:py-16">
-        <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-0">
+        <div className="mx-auto max-w-[1280px] px-5 sm:px-8 xl:px-0">
           <p className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-panda-blueInk">
             DATA VERIFICATION &amp; SOURCES
           </p>

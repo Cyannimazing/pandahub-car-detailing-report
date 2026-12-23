@@ -79,7 +79,7 @@ export default function Header() {
   }, []);
 
   useEffect(() => {
-    document.documentElement.style.setProperty("--header-h", showBanner ? "113px" : "71px");
+    document.documentElement.style.setProperty("--header-h", showBanner ? "117px" : "75px");
   }, [showBanner]);
 
   useEffect(() => {
@@ -165,7 +165,7 @@ export default function Header() {
       {/* Top App Announcement Banner (exact live pandahub.com chrome) */}
       {showBanner && (
         <div className="border-b border-panda-line bg-white">
-          <div className="mx-auto flex max-w-[1200px] items-center justify-between px-4 py-2 sm:px-6 lg:px-0">
+          <div className="mx-auto flex max-w-[1280px] items-center justify-between px-5 py-2 sm:px-8 xl:px-0">
             <div className="flex flex-1 items-center justify-center gap-2.5 sm:gap-3">
               <img
                 src="/assets/panda-app-icon.png"
@@ -197,8 +197,8 @@ export default function Header() {
         </div>
       )}
 
-      {/* Exact live pandahub.com Fixed Navbar: Logo left | Nav + Book online + Log In right */}
-      <div className="mx-auto flex h-[70px] max-w-[1200px] items-center justify-between px-4 sm:px-6 lg:px-0">
+      {/* Exact live pandahub.com Fixed Navbar: Logo left | Nav + Book online + Log In right (max-w-1280px exact match!) */}
+      <div className="mx-auto flex h-[74px] max-w-[1280px] items-center justify-between px-5 sm:px-8 xl:px-0">
         <a
           href="https://www.pandahub.com/"
           target="_blank"
